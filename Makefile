@@ -1,4 +1,4 @@
-.PHONY: start keys setup lint
+.PHONY: setup start keys run-dev run-dev-win lint lint-win
 
 create-all-txt-java:
 	find . -type f -name "*.java" -exec cat {} + > all_code.txt
@@ -22,13 +22,12 @@ run-dev-win:
 	SPRING_PROFILES_ACTIVE=dev .\gradlew bootRun
 
 # Нету ключей, запуск возможен, но приложение будет частично сломано
-setup:
-	SPRING_PROFILES_ACTIVE=prod ./gradlew bootRun
+setup: keys
+	./gradlew clean bootJar
 
 # Linux only (sudo only)
 start:
-	$(MAKE) keys
-	SPRING_PROFILES_ACTIVE=prod ./gradlew bootRun
+	java -jar build/libs/app.jar
 
 lint:
 	./gradlew spotlessCheck
