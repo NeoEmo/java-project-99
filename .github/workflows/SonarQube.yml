@@ -37,13 +37,6 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
-      - name: Generate ephemeral RSA keys for tests
-        run: |
-          mkdir -p src/main/resources/certs
-          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out src/main/resources/certs/private.pem
-          openssl pkey -in src/main/resources/certs/private.pem -pubout -out src/main/resources/certs/public.pem
-          chmod 600 src/main/resources/certs/private.pem
-
 #      - name: Run tests and generate JaCoCo XML report
 #        run: ./gradlew --no-daemon clean test jacocoTestReport
 #
