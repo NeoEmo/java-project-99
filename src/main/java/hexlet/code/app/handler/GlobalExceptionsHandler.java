@@ -3,9 +3,8 @@ package hexlet.code.app.handler;
 import hexlet.code.app.exception.EntityAlreadyAssignedToTaskException;
 import hexlet.code.app.exception.ResourceAlreadyExistException;
 import hexlet.code.app.exception.ResourceNotFoundException;
-import java.util.Map;
-
 import io.sentry.Sentry;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
