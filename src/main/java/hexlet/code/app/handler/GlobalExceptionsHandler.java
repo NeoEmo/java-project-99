@@ -4,6 +4,8 @@ import hexlet.code.app.exception.EntityAlreadyAssignedToTaskException;
 import hexlet.code.app.exception.ResourceAlreadyExistException;
 import hexlet.code.app.exception.ResourceNotFoundException;
 import java.util.Map;
+
+import io.sentry.Sentry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -66,6 +68,7 @@ public class GlobalExceptionsHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<Map<String, String>> handleException(Exception ex) {
+		Sentry.captureException(ex);
 		log.error("Ошибка на сервере:", ex);
 		String message = "Внутренняя ошибка сервера, попробуйте другие запросы";
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", message));
