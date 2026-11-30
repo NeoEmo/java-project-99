@@ -2,7 +2,6 @@ plugins {
 	java
 	id("org.springframework.boot") version "4.1.2"
 	id("io.spring.dependency-management") version "1.1.7"
-	id("checkstyle")
 	id("io.sentry.jvm.gradle") version "6.27.0"
 	id("org.sonarqube") version "7.6.0.18749"
 	jacoco
@@ -83,10 +82,6 @@ tasks.jacocoTestReport {
 	}
 }
 
-checkstyle {
-	toolVersion = "10.12.4"
-}
-
 sonar {
 	properties {
 		property("sonar.projectKey", "NeoEmo_java-project-99")
@@ -110,7 +105,7 @@ spotless {
 		replaceStaticImports() // replaces static imports with qualified references + imports, see below
 
 		// Cleanthat will refactor your code, but it may break your style: apply it before your formatter
-		cleanthat()          // has its own section below
+		cleanthat()     // has its own section below
 
 		princeOfSpace()
 			.indentStyle("TABS")
