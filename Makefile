@@ -31,9 +31,7 @@ start:
 	SPRING_PROFILES_ACTIVE=prod ./gradlew bootRun
 
 lint:
-	./gradlew checkstyleMain
-	./gradlew checkstyleTest
+	./gradlew spotlessCheck
 
 lint-win:
-	.\gradlew checkstyleMain
-	.\gradlew checkstyleTest
+	.\gradlew spotlessCheck
