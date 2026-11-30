@@ -7,30 +7,23 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDate;
-
-
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
-@Table(name = "task_status", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"slug", "name"})
-})
+@Table(name = "task_status", uniqueConstraints = {@UniqueConstraint(columnNames = {"slug", "name"})})
 public class TaskStatus extends ExtendedEqualsAndHashCode {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    private String name;
-
-    private String slug;
-
-    @CreatedDate
-    private LocalDate createdAt;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	private String name;
+	private String slug;
+	@CreatedDate
+	private LocalDate createdAt;
 }

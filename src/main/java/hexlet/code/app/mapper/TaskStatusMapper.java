@@ -9,14 +9,16 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(uses = {ReferenceMapper.class, JsonNullableMapper.class},
-        componentModel = "spring",
-        unmappedTargetPolicy = ReportingPolicy.IGNORE,
-        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+@Mapper(
+		uses = {ReferenceMapper.class, JsonNullableMapper.class},
+		componentModel = "spring",
+		unmappedTargetPolicy = ReportingPolicy.IGNORE,
+		nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+)
 public interface TaskStatusMapper {
-    TaskStatusDTO toDTO(TaskStatus status);
+	TaskStatusDTO toDTO(TaskStatus status);
 
-    TaskStatus toEntity(TaskStatusCreateDTO dto);
+	TaskStatus toEntity(TaskStatusCreateDTO dto);
 
-    void update(TaskStatusPatchDTO dto, @MappingTarget TaskStatus status);
+	void update(TaskStatusPatchDTO dto, @MappingTarget TaskStatus status);
 }

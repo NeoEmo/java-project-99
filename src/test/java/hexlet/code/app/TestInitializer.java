@@ -6,23 +6,19 @@ import hexlet.code.app.model.User;
 import hexlet.code.app.repository.LabelRepository;
 import hexlet.code.app.repository.TaskStatusRepository;
 import hexlet.code.app.repository.UserRepository;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.List;
 
 @SpringBootTest
 class TestInitializer {
 	@Autowired
 	private UserRepository userRepository;
-
 	@Autowired
 	private PasswordEncoder passwordEncoder;
-
 	@Autowired
 	private LabelRepository labelRepository;
-
 	@Autowired
 	private TaskStatusRepository taskStatusRepository;
 
@@ -32,7 +28,7 @@ class TestInitializer {
 		createTaskStatuses();
 	}
 
-	// В теории, заменить на сервис и в CommandLiner заменить всё на одну строчку
+	// В теории, заменить на сервис и в CommandLiner`ах заменить всё на одну строчку
 	public void createUser() {
 		User admin = new User();
 		admin.setEmail("hexlet@example.com");

@@ -8,6 +8,8 @@ import hexlet.code.app.repository.TaskRepository;
 import hexlet.code.app.repository.TaskStatusRepository;
 import hexlet.code.app.repository.UserRepository;
 import hexlet.code.app.utils.JWTUtils;
+import net.javacrumbs.jsonunit.assertj.JsonAssertions;
+import org.assertj.core.api.AssertionsForClassTypes;
 import org.instancio.Instancio;
 import org.instancio.Select;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,164 +21,164 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import tools.jackson.databind.ObjectMapper;
-
-import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 public class TaskStatusControllerTest extends TestInitializer {
+	@Autowired
+	private MockMvc mockMvc;
+	@Autowired
+	private ObjectMapper objectMapper;
+	@Autowired
+	private TaskStatusRepository taskStatusRepository;
+	@Autowired
+	private UserRepository userRepository;
+	@Autowired
+	private TaskRepository taskRepository;
+	@Autowired
+	private LabelRepository labelRepository;
+	@Autowired
+	private JWTUtils jwtUtils;
+	private TaskStatus testTaskStatus;
+	private String token;
 
-    @Autowired
-    private MockMvc mockMvc;
+	@BeforeEach
+	void setUp() {
+		taskRepository.deleteAll();
+		taskStatusRepository.deleteAll();
+		userRepository.deleteAll();
+		labelRepository.deleteAll();
 
-    @Autowired
-    private ObjectMapper objectMapper;
+		super.build();
 
-    @Autowired
-    private TaskStatusRepository taskStatusRepository;
+		testTaskStatus = Instancio
+			.of(TaskStatus.class)
+		 .ignore(Select.field(TaskStatus::getId))
+		 .supply(Select.field(TaskStatus::getName), () -> "Test status")
+		 .supply(Select.field(TaskStatus::getSlug), () -> "test_status")
+		 .create();
 
-    @Autowired
-    private UserRepository userRepository;
+		testTaskStatus = taskStatusRepository.save(testTaskStatus);
+		var testUser = userRepository.findByEmail("hexlet@example.com").get();
+		token = jwtUtils.generateToken(testUser.getUsername());
+	}
 
-    @Autowired
-    private TaskRepository taskRepository;
+	@Test
+	public void testIndex() throws Exception {
+		var result = mockMvc
+			.perform(MockMvcRequestBuilders.get("/api/task_statuses"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andReturn();
+		var body = result.getResponse().getContentAsString();
+		// Проверяем, что вообще получаем JSON типа [{Данные1}, {Данные2}]
+		JsonAssertions.assertThatJson(body).isArray();
+		JsonAssertions.assertThatJson(body).isArray().hasSize(6);
 
-    @Autowired
-    private LabelRepository labelRepository;
+		var rootNode = objectMapper.readTree(body);
+		boolean taskStatusFound = false;
+		for (var taskStatusNode : rootNode) {
+			if (taskStatusNode.get("name").asString().equals(testTaskStatus.getName())) {
+				taskStatusFound = true;
+				AssertionsForClassTypes
+					.assertThat(taskStatusNode.get("slug").asString())
+				 .isEqualTo(testTaskStatus.getSlug());
+			}
+		}
+		AssertionsForClassTypes.assertThat(taskStatusFound).isTrue();
+	}
 
-    @Autowired
-    private JWTUtils jwtUtils;
+	@Test
+	public void testCreate() throws Exception {
+		var dto = new TaskStatusCreateDTO();
+		dto.setName(testTaskStatus.getName());
+		dto.setSlug(testTaskStatus.getSlug());
 
-    private TaskStatus testTaskStatus;
-    private String token;
+		var request = MockMvcRequestBuilders
+			.post("/api/task_statuses")
+		 .contentType(MediaType.APPLICATION_JSON)
+		 .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
+		 .content(objectMapper.writeValueAsString(dto));
 
-    @BeforeEach
-    void setUp() {
-        taskRepository.deleteAll();
-        taskStatusRepository.deleteAll();
-        userRepository.deleteAll();
-        labelRepository.deleteAll();
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isConflict()).andReturn();
 
-        super.build();
+		dto.setSlug("test_status2");
+		var request2 = MockMvcRequestBuilders
+			.post("/api/task_statuses")
+		 .contentType(MediaType.APPLICATION_JSON)
+		 .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
+		 .content(objectMapper.writeValueAsString(dto));
 
-        testTaskStatus = Instancio.of(TaskStatus.class)
-                .ignore(Select.field(TaskStatus::getId))
-                .supply(Select.field(TaskStatus::getName), () -> "Test status")
-                .supply(Select.field(TaskStatus::getSlug), () -> "test_status")
-                .create();
+		mockMvc.perform(request2).andExpect(MockMvcResultMatchers.status().isCreated()).andReturn();
+		var savedTaskStatus = taskStatusRepository.findBySlug(dto.getSlug()).get();
+		AssertionsForClassTypes.assertThat(savedTaskStatus).isNotNull();
+		AssertionsForClassTypes
+			.assertThat(savedTaskStatus.getName())
+		 .isEqualTo(testTaskStatus.getName())
+		 .isEqualTo(dto.getName());
+	}
 
-        testTaskStatus = taskStatusRepository.save(testTaskStatus);
-        var testUser = userRepository.findByEmail("hexlet@example.com").get();
-        token = jwtUtils.generateToken(testUser.getUsername());
-    }
+	@Test
+	public void testUpdate() throws Exception {
+		var dto = new TaskStatusPatchDTO();
+		dto.setName(JsonNullable.of(testTaskStatus.getName()));
+		dto.setSlug(JsonNullable.of(testTaskStatus.getSlug()));
 
-    @Test
-    public void testIndex() throws Exception {
-        var result = mockMvc.perform(get("/api/task_statuses")).andExpect(status().isOk()).andReturn();
-        var body = result.getResponse().getContentAsString();
+		var request = MockMvcRequestBuilders
+			.patch("/api/task_statuses/" + testTaskStatus.getId())
+		 .contentType(MediaType.APPLICATION_JSON)
+		 .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
+		 .content(objectMapper.writeValueAsString(dto));
 
-        // Проверяем, что вообще получаем JSON типа [{Данные1}, {Данные2}]
-        assertThatJson(body).isArray();
-        assertThatJson(body).isArray().hasSize(6);
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isOk()).andReturn();
 
-        var rootNode = objectMapper.readTree(body);
-        boolean taskStatusFound = false;
-        for (var taskStatusNode : rootNode) {
-            if (taskStatusNode.get("name").asString().equals(testTaskStatus.getName())) {
-                taskStatusFound = true;
-                assertThat(taskStatusNode.get("slug").asString()).isEqualTo(testTaskStatus.getSlug());
-            }
-        }
-        assertThat(taskStatusFound).isTrue();
-    }
+		var newTaskStatus = taskStatusRepository.findById(testTaskStatus.getId()).get();
+		AssertionsForClassTypes
+			.assertThat(newTaskStatus.getName())
+		 .isEqualTo(dto.getName().get())
+		 .isEqualTo(testTaskStatus.getName());
 
-    @Test
-    public void testCreate() throws Exception {
-        var dto = new TaskStatusCreateDTO();
-        dto.setName(testTaskStatus.getName());
-        dto.setSlug(testTaskStatus.getSlug());
+		AssertionsForClassTypes
+			.assertThat(newTaskStatus.getSlug())
+		 .isEqualTo(dto.getSlug().get())
+		 .isEqualTo(testTaskStatus.getSlug());
+	}
 
-        var request = post("/api/task_statuses")
-                .contentType(MediaType.APPLICATION_JSON)
-                .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
-                .content(objectMapper.writeValueAsString(dto));
+	@Test
+	public void testShow() throws Exception {
+		var request = MockMvcRequestBuilders
+			.get("/api/task_statuses/" + testTaskStatus.getId())
+		 .contentType(MediaType.APPLICATION_JSON);
 
-        mockMvc.perform(request).andExpect(status().isConflict()).andReturn();
+		var result = mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isOk()).andReturn();
+		var body = result.getResponse().getContentAsString();
+		JsonAssertions
+			.assertThatJson(body)
+		 .and(v -> v.node("name").isEqualTo(testTaskStatus.getName()), v -> v
+		 	.node("slug")
+		  .isEqualTo(testTaskStatus.getSlug()));
+	}
 
-        dto.setSlug("test_status2");
-        var request2 = post("/api/task_statuses")
-                .contentType(MediaType.APPLICATION_JSON)
-                .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
-                .content(objectMapper.writeValueAsString(dto));
+	@Test
+	public void testDelete() throws Exception {
+		var request = MockMvcRequestBuilders
+			.delete("/api/task_statuses/" + testTaskStatus.getId())
+		 .contentType(MediaType.APPLICATION_JSON)
+		 .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
+		 .content(objectMapper.writeValueAsString(testTaskStatus.getId()));
 
-        mockMvc.perform(request2).andExpect(status().isCreated()).andReturn();
-        var savedTaskStatus = taskStatusRepository.findBySlug(dto.getSlug()).get();
-        assertThat(savedTaskStatus).isNotNull();
-        assertThat(savedTaskStatus.getName())
-                .isEqualTo(testTaskStatus.getName())
-                .isEqualTo(dto.getName());
-    }
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isNoContent()).andReturn();
+		AssertionsForClassTypes.assertThat(taskStatusRepository.existsById(testTaskStatus.getId())).isFalse();
 
-    @Test
-    public void testUpdate() throws Exception {
-        var dto = new TaskStatusPatchDTO();
-        dto.setName(JsonNullable.of(testTaskStatus.getName()));
-        dto.setSlug(JsonNullable.of(testTaskStatus.getSlug()));
+		var request2 = MockMvcRequestBuilders
+			.delete("/api/task_statuses/" + testTaskStatus.getId())
+		 .contentType(MediaType.APPLICATION_JSON)
+		 .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
+		 .content(objectMapper.writeValueAsString(testTaskStatus.getId()));
 
-        var request = patch("/api/task_statuses/" + testTaskStatus.getId())
-                .contentType(MediaType.APPLICATION_JSON)
-                .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
-                .content(objectMapper.writeValueAsString(dto));
-
-        mockMvc.perform(request).andExpect(status().isOk()).andReturn();
-
-        var newTaskStatus = taskStatusRepository.findById(testTaskStatus.getId()).get();
-        assertThat(newTaskStatus.getName())
-                .isEqualTo(dto.getName().get())
-                .isEqualTo(testTaskStatus.getName());
-
-        assertThat(newTaskStatus.getSlug())
-                .isEqualTo(dto.getSlug().get())
-                .isEqualTo(testTaskStatus.getSlug());
-    }
-
-    @Test
-    public void testShow() throws Exception {
-        var request = get("/api/task_statuses/" + testTaskStatus.getId())
-                .contentType(MediaType.APPLICATION_JSON);
-
-        var result = mockMvc.perform(request).andExpect(status().isOk()).andReturn();
-        var body = result.getResponse().getContentAsString();
-        assertThatJson(body)
-                .and(
-                        v -> v.node("name").isEqualTo(testTaskStatus.getName()),
-                        v -> v.node("slug").isEqualTo(testTaskStatus.getSlug())
-                );
-    }
-
-    @Test
-    public void testDelete() throws Exception {
-        var request = delete("/api/task_statuses/" + testTaskStatus.getId())
-                .contentType(MediaType.APPLICATION_JSON)
-                .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
-                .content(objectMapper.writeValueAsString(testTaskStatus.getId()));
-
-        mockMvc.perform(request).andExpect(status().isNoContent()).andReturn();
-        assertThat(taskStatusRepository.existsById(testTaskStatus.getId())).isFalse();
-
-        var request2 = delete("/api/task_statuses/" + testTaskStatus.getId())
-                .contentType(MediaType.APPLICATION_JSON)
-                .headers(httpHeaders -> httpHeaders.add("Authorization", "Bearer " + token))
-                .content(objectMapper.writeValueAsString(testTaskStatus.getId()));
-
-        mockMvc.perform(request2).andExpect(status().isNotFound()).andReturn();
-    }
+		mockMvc.perform(request2).andExpect(MockMvcResultMatchers.status().isNotFound()).andReturn();
+	}
 }

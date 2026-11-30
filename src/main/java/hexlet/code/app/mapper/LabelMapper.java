@@ -9,15 +9,16 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(uses = {ReferenceMapper.class, JsonNullableMapper.class},
-        componentModel = "spring",
-        unmappedTargetPolicy = ReportingPolicy.IGNORE,
-        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+@Mapper(
+		uses = {ReferenceMapper.class, JsonNullableMapper.class},
+		componentModel = "spring",
+		unmappedTargetPolicy = ReportingPolicy.IGNORE,
+		nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+)
 public interface LabelMapper {
+	LabelDTO toDTO(Label label);
 
-    LabelDTO toDTO(Label label);
+	Label toEntity(LabelCreateDTO dto);
 
-    Label toEntity(LabelCreateDTO dto);
-
-    void update(LabelPatchDTO dto, @MappingTarget Label label);
+	void update(LabelPatchDTO dto, @MappingTarget Label label);
 }

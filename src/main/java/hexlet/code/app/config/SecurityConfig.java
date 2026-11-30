@@ -1,6 +1,8 @@
 package hexlet.code.app.config;
 
 import hexlet.code.app.service.CustomUserDetailsService;
+import java.util.Arrays;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,14 +24,10 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
-import java.util.List;
-
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-
 	private final CustomUserDetailsService userDetailsService;
 	private final PasswordEncoder encoder;
 	private final JwtDecoder decoder;
@@ -50,34 +48,37 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http
-				.csrf(AbstractHttpConfigurer::disable)
-				.authorizeHttpRequests(auth -> auth
-						.requestMatchers(
-								"/swagger-ui.html",
-								"/swagger-ui/**",
-								"/v3/api-docs/**",
-								"/swagger-resources/**",
-								"/webjars/**"
-						).permitAll()
-						.requestMatchers("/h2-console", "/h2-console/**").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/login").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/users").permitAll()
-//						.requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/task_statuses/**").permitAll()
-						// Если всё-таки удалять можно не всем,
-						// то очепятка в 8-м шаге, и надо будет сообщить
-//						.requestMatchers(HttpMethod.DELETE, "/api/tasks/**").permitAll()
-						.requestMatchers("/", "/index.html",
-								"/assets/**").permitAll()
-						.anyRequest().authenticated())
-				.headers(headers -> headers
-						.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
-				.sessionManagement(session ->
-						session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.oauth2ResourceServer(rs ->
-						rs.jwt(jwt -> jwt.decoder(decoder)))
-				.cors(cors -> cors.configurationSource(corsConfigurationSource()));
-//				.httpBasic(Customizer.withDefaults());
+			.csrf(AbstractHttpConfigurer::disable)
+		 .authorizeHttpRequests(auth -> auth
+		 	.requestMatchers(
+				  "/swagger-ui.html",
+				  "/swagger-ui/**",
+				  "/v3/api-docs/**",
+				  "/swagger-resources/**",
+				  "/webjars/**"
+		  )
+		  .permitAll()
+		  .requestMatchers("/h2-console", "/h2-console/**")
+		  .permitAll()
+		  .requestMatchers(HttpMethod.POST, "/api/login")
+		  .permitAll()
+		  .requestMatchers(HttpMethod.POST, "/api/users")
+		  .permitAll()
+		  //						.requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
+		  .requestMatchers(HttpMethod.GET, "/api/task_statuses/**")
+		  .permitAll()
+		  // Если всё-таки удалять можно не всем,
+		  // то очепятка в 8-м шаге, и надо будет сообщить
+		  //						.requestMatchers(HttpMethod.DELETE, "/api/tasks/**").permitAll()
+		  .requestMatchers("/", "/index.html", "/assets/**")
+		  .permitAll()
+		  .anyRequest()
+		  .authenticated())
+		 .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
+		 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+		 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.decoder(decoder)))
+		 .cors(cors -> cors.configurationSource(corsConfigurationSource()));
+		//				.httpBasic(Customizer.withDefaults());
 		return http.build();
 	}
 
@@ -95,16 +96,15 @@ public class SecurityConfig {
 
 	@Bean
 	public CorsConfigurationSource corsConfigurationSource() {
-		List<String> origins = Arrays.stream(allowedOrigins.split(","))
-				.map(String::trim)
-				.filter(origin -> !origin.isEmpty())
-				.toList();
+		List<String> origins = Arrays
+			.stream(allowedOrigins.split(","))
+		 .map(String::trim)
+		 .filter(origin -> !origin.isEmpty())
+		 .toList();
 
 		CorsConfiguration config = new CorsConfiguration();
 		config.setAllowedOrigins(origins);
-		config.setAllowedMethods(
-				List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-		);
+		config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 		config.setExposedHeaders(List.of("X-Total-Count"));
 		config.setAllowCredentials(false);

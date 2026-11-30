@@ -10,10 +10,12 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(uses =  {ReferenceMapper.class, JsonNullableMapper.class},
+@Mapper(
+		uses = {ReferenceMapper.class, JsonNullableMapper.class},
 		componentModel = "spring",
 		unmappedTargetPolicy = ReportingPolicy.IGNORE,
-		nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+		nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+)
 public interface UserMapper {
 	UserDTO toDTO(User user);
 

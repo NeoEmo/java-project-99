@@ -3,23 +3,21 @@ package hexlet.code.app.service;
 import hexlet.code.app.dto.user.UserCreateDTO;
 import hexlet.code.app.dto.user.UserDTO;
 import hexlet.code.app.dto.user.UserPatchDTO;
+import hexlet.code.app.exception.EntityAlreadyAssignedToTaskException;
 import hexlet.code.app.exception.ResourceAlreadyExistException;
 import hexlet.code.app.exception.ResourceNotFoundException;
-import hexlet.code.app.exception.EntityAlreadyAssignedToTaskException;
 import hexlet.code.app.mapper.UserMapper;
 import hexlet.code.app.repository.TaskRepository;
 import hexlet.code.app.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 // Object, т.к. нету UserParamsDTO
-
 @Service
 @Transactional
 public class UserService implements CRUDService<UserDTO, UserCreateDTO, UserPatchDTO, Object> {
@@ -29,11 +27,12 @@ public class UserService implements CRUDService<UserDTO, UserCreateDTO, UserPatc
 	private final PasswordEncoder passwordEncoder;
 
 	@Autowired
-	public UserService(UserRepository userRepository,
-					   TaskRepository taskRepository,
-					   UserMapper userMapper,
-					   PasswordEncoder passwordEncoder) {
-
+	public UserService(
+			UserRepository userRepository,
+			TaskRepository taskRepository,
+			UserMapper userMapper,
+			PasswordEncoder passwordEncoder
+	) {
 		this.userRepository = userRepository;
 		this.taskRepository = taskRepository;
 		this.userMapper = userMapper;
@@ -61,12 +60,9 @@ public class UserService implements CRUDService<UserDTO, UserCreateDTO, UserPatc
 					+ data.getLastName() + "\" already exists");
 		}
 		*/
-
 		if (userRepository.findByEmail(data.getEmail()).isPresent()) {
-			throw new ResourceAlreadyExistException("User email \""
-					+ data.getEmail() + "\" already exists");
+			throw new ResourceAlreadyExistException("User email \"" + data.getEmail() + "\" already exists");
 		}
-
 
 		data.setPassword(passwordEncoder.encode(data.getPassword()));
 		var user = userMapper.toEntity(data);
@@ -75,28 +71,31 @@ public class UserService implements CRUDService<UserDTO, UserCreateDTO, UserPatc
 
 	@Override
 	public UserDTO findById(Long id) {
-		return userRepository.findById(id).map(userMapper::toDTO)
-				.orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found!"));
+		return userRepository
+			.findById(id)
+		 .map(userMapper::toDTO)
+		 .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found!"));
 	}
 
 	public UserDTO update(UserPatchDTO data, Long id) {
-
-		var user = userRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found!"));
+		var user = userRepository
+			.findById(id)
+		 .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found!"));
 
 		if (data.getEmail() != null && data.getEmail().isPresent() && data.getEmail().get() != null) {
 			var newEmail = data.getEmail().get();
 			var existingUser = userRepository.findByEmail(newEmail);
 
 			if (existingUser.isPresent() && !existingUser.get().getId().equals(id)) {
-				throw new ResourceAlreadyExistException("User email \""
-						+ newEmail + "\" already exists");
+				throw new ResourceAlreadyExistException("User email \"" + newEmail + "\" already exists");
 			}
 		}
 
 		userMapper.update(data, user);
 
-		if (data.getPassword() != null && data.getPassword().isPresent() && data.getPassword().get() != null) {
+		if (data.getPassword() != null
+				&& data.getPassword().isPresent()
+				&& data.getPassword().get() != null) {
 			var encodedPassword = passwordEncoder.encode(user.getPasswordDigest());
 			user.setPasswordDigest(encodedPassword);
 		}
@@ -112,8 +111,7 @@ public class UserService implements CRUDService<UserDTO, UserCreateDTO, UserPatc
 		}
 
 		if (taskRepository.existsByAssigneeId(id)) {
-			throw new EntityAlreadyAssignedToTaskException(
-					"User with id " + id + " already assigned to task!");
+			throw new EntityAlreadyAssignedToTaskException("User with id " + id + " already assigned to task!");
 		}
 
 		userRepository.deleteById(id);

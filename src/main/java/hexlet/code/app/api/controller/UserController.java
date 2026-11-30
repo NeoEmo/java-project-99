@@ -5,6 +5,7 @@ import hexlet.code.app.dto.user.UserDTO;
 import hexlet.code.app.dto.user.UserPatchDTO;
 import hexlet.code.app.service.UserService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,8 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -34,22 +33,22 @@ public class UserController {
 	@GetMapping
 	public ResponseEntity<List<UserDTO>> index(
 			@RequestParam(defaultValue = "1") int page,
-			@RequestParam(defaultValue = "10") int size) {
-
+			@RequestParam(defaultValue = "10") int size
+	) {
 		var result = userService.index(page, size);
 
-		return ResponseEntity.ok()
-				.header("X-total-Count", String.valueOf(result.size())).body(result);
+		return ResponseEntity.ok().header("X-total-Count", String.valueOf(result.size())).body(result);
 	}
 
 	@PostMapping
 	public ResponseEntity<UserDTO> create(@Valid @RequestBody UserCreateDTO data) {
 		var dto = userService.create(data);
-		var location = ServletUriComponentsBuilder
-				.fromCurrentRequest()
-				.path("/{id}")
-				.buildAndExpand(dto.getId())
-				.toUri();
+		var location =
+				ServletUriComponentsBuilder
+			.fromCurrentRequest()
+		 .path("/{id}")
+		 .buildAndExpand(dto.getId())
+		 .toUri();
 
 		return ResponseEntity.created(location).body(dto);
 	}

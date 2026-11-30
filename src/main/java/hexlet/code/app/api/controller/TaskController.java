@@ -6,6 +6,7 @@ import hexlet.code.app.dto.task.TaskParamsDTO;
 import hexlet.code.app.dto.task.TaskPatchDTO;
 import hexlet.code.app.service.TaskService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,53 +20,53 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.util.List;
-
 @RequestMapping("/api/tasks")
 @RestController
 public class TaskController {
-    private final TaskService taskService;
+	private final TaskService taskService;
 
-    @Autowired
-    public TaskController(TaskService taskService) {
-        this.taskService = taskService;
-    }
+	@Autowired
+	public TaskController(TaskService taskService) {
+		this.taskService = taskService;
+	}
 
-    @GetMapping
-    public ResponseEntity<List<TaskDTO>> index(
-            TaskParamsDTO params,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        var list = taskService.index(params, page, size);
+	@GetMapping
+	public ResponseEntity<List<TaskDTO>> index(
+			TaskParamsDTO params,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size
+	) {
+		var list = taskService.index(params, page, size);
 
-        return ResponseEntity.ok().header("X-total-Count", String.valueOf(list.size())).body(list);
-    }
+		return ResponseEntity.ok().header("X-total-Count", String.valueOf(list.size())).body(list);
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<TaskDTO> show(@PathVariable Long id) {
-        return ResponseEntity.ok().body(taskService.findById(id));
-    }
+	@GetMapping("/{id}")
+	public ResponseEntity<TaskDTO> show(@PathVariable Long id) {
+		return ResponseEntity.ok().body(taskService.findById(id));
+	}
 
-    @PostMapping
-    public ResponseEntity<TaskDTO> create(@Valid @RequestBody TaskCreateDTO data) {
-        var dto = taskService.create(data);
-        var location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(dto.getId())
-                .toUri();
+	@PostMapping
+	public ResponseEntity<TaskDTO> create(@Valid @RequestBody TaskCreateDTO data) {
+		var dto = taskService.create(data);
+		var location =
+				ServletUriComponentsBuilder
+			.fromCurrentRequest()
+		 .path("/{id}")
+		 .buildAndExpand(dto.getId())
+		 .toUri();
 
-        return ResponseEntity.created(location).body(dto);
-    }
+		return ResponseEntity.created(location).body(dto);
+	}
 
-    @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
-    public ResponseEntity<TaskDTO> update(@PathVariable Long id, @Valid @RequestBody TaskPatchDTO data) {
-        return ResponseEntity.ok().body(taskService.update(data, id));
-    }
+	@RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
+	public ResponseEntity<TaskDTO> update(@PathVariable Long id, @Valid @RequestBody TaskPatchDTO data) {
+		return ResponseEntity.ok().body(taskService.update(data, id));
+	}
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<TaskDTO> delete(@PathVariable Long id) {
-        taskService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
+	@DeleteMapping("/{id}")
+	public ResponseEntity<TaskDTO> delete(@PathVariable Long id) {
+		taskService.delete(id);
+		return ResponseEntity.noContent().build();
+	}
 }

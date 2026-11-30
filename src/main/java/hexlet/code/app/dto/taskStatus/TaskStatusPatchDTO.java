@@ -7,7 +7,6 @@ import org.openapitools.jackson.nullable.JsonNullable;
 @Getter
 @Setter
 public class TaskStatusPatchDTO {
-    private JsonNullable<String> name;
-
-    private JsonNullable<String> slug;
+	private JsonNullable<String> name;
+	private JsonNullable<String> slug;
 }

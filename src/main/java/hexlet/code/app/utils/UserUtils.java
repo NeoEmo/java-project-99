@@ -10,27 +10,28 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class UserUtils {
-    private final UserRepository userRepository;
+	private final UserRepository userRepository;
 
-    @Autowired
-    public UserUtils(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
+	@Autowired
+	public UserUtils(UserRepository userRepository) {
+		this.userRepository = userRepository;
+	}
 
-    public User getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || "anonymousUser".equals(authentication.getName())) {
-            return null;
-        }
-        var email = authentication.getName();
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Current user is not found."));
-    }
+	public User getCurrentUser() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication == null
+				|| !authentication.isAuthenticated()
+				|| "anonymousUser".equals(authentication.getName())) {
+			return null;
+		}
+		var email = authentication.getName();
+		return userRepository
+			.findByEmail(email)
+		 .orElseThrow(() -> new ResourceNotFoundException("Current user is not found."));
+	}
 
-    public boolean isCurrentUser(Long id) {
-        var currentUser = getCurrentUser();
-        return currentUser != null && currentUser.getId().equals(id);
-    }
+	public boolean isCurrentUser(Long id) {
+		var currentUser = getCurrentUser();
+		return currentUser != null && currentUser.getId().equals(id);
+	}
 }

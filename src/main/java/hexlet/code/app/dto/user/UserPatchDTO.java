@@ -11,7 +11,5 @@ public class UserPatchDTO {
 	private JsonNullable<String> firstName;
 	private JsonNullable<String> lastName;
 	private JsonNullable<String> password;
-
-	@Email
-	private JsonNullable<String> email;
+	@Email private JsonNullable<String> email;
 }

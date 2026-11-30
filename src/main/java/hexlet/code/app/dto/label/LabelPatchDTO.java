@@ -7,6 +7,5 @@ import org.openapitools.jackson.nullable.JsonNullable;
 @Getter
 @Setter
 public class LabelPatchDTO {
-
-    private JsonNullable<String> name;
+	private JsonNullable<String> name;
 }

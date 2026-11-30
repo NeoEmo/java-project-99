@@ -8,8 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserAuthDTO {
-    @JsonAlias("username")
-    @Email
-    private String email;
-    private String password;
+	@JsonAlias("username")
+	@Email private String email;
+	private String password;
 }

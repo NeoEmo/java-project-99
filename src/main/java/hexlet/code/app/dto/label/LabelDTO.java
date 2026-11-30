@@ -1,17 +1,13 @@
 package hexlet.code.app.dto.label;
 
-
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDate;
 
 @Getter
 @Setter
 public class LabelDTO {
-    private Long id;
-
-    private String name;
-
-    private LocalDate createdAt;
+	private Long id;
+	private String name;
+	private LocalDate createdAt;
 }
