@@ -6,6 +6,7 @@ plugins {
 	id("io.sentry.jvm.gradle") version "6.27.0"
 	id("org.sonarqube") version "7.6.0.18749"
 	jacoco
+	id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "hexlet.code"
@@ -92,5 +93,37 @@ sonar {
 		property("sonar.organization", "neoemo")
 		property("sonar.host.url", "https://sonarcloud.io")
 		property("sonar.coverage.jacoco.xmlReportPaths", "${layout.buildDirectory.get()}/reports/jacoco/test/jacocoTestReport.xml")
+	}
+}
+
+spotless {
+	java {
+		// Use the default importOrder configuration
+		importOrder()
+
+
+		leadingSpacesToTabs()
+		removeUnusedImports()
+		forbidWildcardImports() // or expandWildcardImports, see below
+		forbidModuleImports()
+		shortenFullyQualifiedTypes() // replaces fully-qualified type names with simple names + imports
+		replaceStaticImports() // replaces static imports with qualified references + imports, see below
+
+		// Cleanthat will refactor your code, but it may break your style: apply it before your formatter
+		cleanthat()          // has its own section below
+
+		princeOfSpace()
+			.indentStyle("TABS")
+			.indentSize(1)
+			.lineLength(105)
+			.wrapStyle("BALANCED")
+			.closingParenOnNewLine(true)
+			.trailingCommas(true)
+			.javaLanguageLevel(25)
+
+		tableTestFormatter() // has its own section below
+
+		formatAnnotations()  // fixes formatting of type annotations, see below
+
 	}
 }
