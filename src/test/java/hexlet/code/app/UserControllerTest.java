@@ -221,4 +221,54 @@ public class UserControllerTest extends TestInitializer {
 
 		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isOk()).andReturn();
 	}
+
+	@Test
+	public void testWrongUser() throws Exception {
+		var user = new UserCreateDTO();
+		user.setEmail("It`s not email");
+		user.setPassword("pa");
+
+		var request = MockMvcRequestBuilders
+				.post("/api/users")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(user));
+
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isBadRequest()).andReturn();
+	}
+
+	@Test
+	public void testTryToDeleteAnotherUser() throws Exception {
+		var request = MockMvcRequestBuilders
+				.delete("/api/users/" + 1L)
+				.contentType(MediaType.APPLICATION_JSON)
+				.headers(headers -> headers.add("Authorization", "Bearer " + token));
+
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isForbidden()).andReturn();
+	}
+
+	@Test
+	public void testTrySomeWithoutLogin() throws Exception {
+		var request = MockMvcRequestBuilders
+				.get("/api/users")
+				.contentType(MediaType.APPLICATION_JSON);
+
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isUnauthorized()).andReturn();
+
+		request = MockMvcRequestBuilders
+				.delete("/api/users/" + testUser.getId())
+				.contentType(MediaType.APPLICATION_JSON);
+
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isUnauthorized()).andReturn();
+		AssertionsForClassTypes.assertThat(userRepository.existsById(testUser.getId())).isTrue();
+
+		var user = new UserPatchDTO();
+		user.setFirstName(JsonNullable.of("Oleg"));
+
+		request = MockMvcRequestBuilders
+				.patch(String.format("/api/users/%s", testUser.getId()))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(user));
+
+		mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().isUnauthorized()).andReturn();
+	}
 }
