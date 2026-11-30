@@ -5,5 +5,5 @@ spring:
       ddl-auto: update
 
 rsa:
-  private-key: classpath:certs/private.pem
-  public-key: classpath:certs/public.pem
+  private-key: file:.secrets/jwt_private_key
+  public-key: file:.secrets/jwt_public_key

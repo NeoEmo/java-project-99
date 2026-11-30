@@ -1,4 +1,6 @@
 **/.gradle
+.secrets
+**/.secrets
 **/build
 **/out
 **/.git

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-KEY_DIR=/run/secrets
+KEY_DIR=/app/.secrets
 PRIVATE_KEY="$KEY_DIR/jwt_private_key"
 PUBLIC_KEY="$KEY_DIR/jwt_public_key"
 

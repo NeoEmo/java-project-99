@@ -19,8 +19,8 @@ FROM eclipse-temurin:25-jre-alpine AS runtime
 RUN apk add --no-cache openssl \
     && addgroup -S -g 10001 app \
     && adduser -S -D -H -u 10001 -G app app \
-    && mkdir -p /run/secrets \
-    && chown app:app /run/secrets
+    && mkdir -p /app/.secrets \
+    && chown -R app:app /app
 
 WORKDIR /app
 COPY --from=build --chown=app:app /home/gradle/app/build/libs/*.jar /app/app.jar
