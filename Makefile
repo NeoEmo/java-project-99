@@ -25,6 +25,10 @@ regenerate-keys:
 	$(MAKE) delete-keys
 	$(MAKE) keys
 
+# Запуск приложения в контейнере CI из checkout исходников
+start: keys
+	SPRING_PROFILES_ACTIVE=dev ./gradlew --no-daemon bootRun
+
 # Запуск в dev режиме на Linux
 run-dev: keys
 	SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
@@ -33,10 +37,12 @@ run-dev: keys
 run-dev-win:
 	.\gradlew bootRun
 
+# Сборка исполняемого JAR (для локального запуска или деплоя)
 setup: keys
-	./gradlew clean bootJar
+	./gradlew --no-daemon clean bootJar
 
-start: keys
+# Запуск локально из собранного JAR
+start-jar: setup
 	java -jar build/libs/app.jar
 
 lint:
