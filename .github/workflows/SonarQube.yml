@@ -37,6 +37,9 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
+      - name: Generate ephemeral RSA keys for tests
+        run: make keys
+
 #      - name: Run tests and generate JaCoCo XML report
 #        run: ./gradlew --no-daemon clean test jacocoTestReport
 #
@@ -46,5 +49,5 @@ jobs:
       - name: Analyze with SonarCloud
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: make run-dev
+        run: ./gradlew build jacocoTestReport sonar --info
 #        ./gradlew --no-daemon sonar
